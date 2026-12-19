@@ -44,6 +44,17 @@
     </form>
 
     <x-tabela>
+        <x-slot name="topo">
+            <dl class="grid grid-cols-3 gap-2 bg-slate-50 px-4 py-3 text-xs sm:text-sm">
+                <div><dt class="text-slate-500">Entradas</dt><dd class="font-semibold text-emerald-600">{{ Dinheiro::formatar($totais['entradas']) }}</dd></div>
+                <div><dt class="text-slate-500">Saídas</dt><dd class="font-semibold text-red-600">{{ Dinheiro::formatar($totais['saidas']) }}</dd></div>
+                <div><dt class="text-slate-500">Saldo</dt><dd class="font-semibold text-marinho">{{ Dinheiro::formatar($totais['saldo']) }}</dd></div>
+            </dl>
+            @if ($lancamentos->contains(fn ($lancamento) => $lancamento->ehTransferencia()))
+                <p class="bg-slate-50 px-4 pb-3 text-xs text-slate-500">Transferências entre contas não entram nestes totais.</p>
+            @endif
+        </x-slot>
+
         <x-slot name="cabecalho">
             <x-th class="hidden md:table-cell">Data</x-th>
             <x-th>Descrição</x-th>
@@ -90,16 +101,5 @@
         @empty
             <tr><td colspan="6" class="px-4 py-10 text-center text-slate-500">Nenhum lançamento neste período.</td></tr>
         @endforelse
-
-        <x-slot name="rodape">
-            <dl class="grid grid-cols-3 gap-2 border-t border-slate-200 bg-slate-50 px-4 py-3 text-xs sm:text-sm">
-                <div><dt class="text-slate-500">Entradas</dt><dd class="font-semibold text-emerald-600">{{ Dinheiro::formatar($totais['entradas']) }}</dd></div>
-                <div><dt class="text-slate-500">Saídas</dt><dd class="font-semibold text-red-600">{{ Dinheiro::formatar($totais['saidas']) }}</dd></div>
-                <div><dt class="text-slate-500">Saldo</dt><dd class="font-semibold text-marinho">{{ Dinheiro::formatar($totais['saldo']) }}</dd></div>
-            </dl>
-            @if ($lancamentos->contains(fn ($lancamento) => $lancamento->ehTransferencia()))
-                <p class="bg-slate-50 px-4 pb-3 text-xs text-slate-500">Transferências entre contas não entram nestes totais.</p>
-            @endif
-        </x-slot>
     </x-tabela>
 </x-app-layout>
