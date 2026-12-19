@@ -81,7 +81,7 @@
                 <x-input-label for="comprovantes">Comprovantes <span class="font-normal normal-case tracking-normal text-slate-400">(opcional, JPG, PNG, WEBP ou PDF de até 5 MB)</span></x-input-label>
                 <input id="comprovantes" name="comprovantes[]" type="file" multiple accept="image/jpeg,image/png,image/webp,application/pdf"
                     x-bind:disabled="tipo !== 'saida'" x-on:change="escolherArquivos($event.target.files)"
-                    class="mt-1.5 block w-full text-sm text-slate-600 file:mr-3 file:rounded-xl file:border-0 file:bg-marinho file:px-4 file:py-2 file:text-sm file:font-semibold file:text-amber-50 hover:file:bg-marinho-claro">
+                    class="mt-1.5 block w-full text-sm text-slate-600 file:mr-3 file:rounded-xl file:border-0 file:bg-marinho file:px-4 file:py-3 md:file:py-2 file:text-sm file:font-semibold file:text-amber-50 hover:file:bg-marinho-claro">
                 <x-input-error :messages="collect($errors->get('comprovantes'))->merge(collect($errors->get('comprovantes.*'))->flatten())->all()" class="mt-1" />
                 <ul x-show="arquivos.length" class="mt-3 flex flex-wrap gap-3">
                     <template x-for="arquivo in arquivos" :key="arquivo.nome">
@@ -98,7 +98,7 @@
 
         <x-textarea nome="observacao" rotulo="Observação" :valor="$lancamento?->observacao" maxlength="2000" />
 
-        <div class="flex justify-end gap-3 border-t border-slate-100 pt-5">
+        <div class="flex gap-3 border-t border-slate-100 pt-5 *:flex-1 sm:justify-end sm:*:flex-none">
             <x-button variante="secundario" :href="route('lancamentos.index')">Cancelar</x-button>
             <x-button>Salvar</x-button>
         </div>

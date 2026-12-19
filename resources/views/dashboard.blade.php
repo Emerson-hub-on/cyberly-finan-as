@@ -6,11 +6,11 @@
         <x-button :href="route('lancamentos.create')" class="hidden md:inline-flex"><x-icone nome="plus" /> Novo lançamento</x-button>
     </x-slot>
 
-    <div class="grid gap-4 sm:grid-cols-3">
+    <div class="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4">
         @foreach ([['Entradas do mês', $totais['entradas'], 'text-emerald-600'], ['Saídas do mês', $totais['saidas'], 'text-red-600'], ['Saldo do mês', $totais['saldo'], $totais['saldo'] < 0 ? 'text-red-600' : 'text-marinho']] as [$rotulo, $valor, $cor])
-            <x-card>
+            <x-card @class(['max-sm:col-span-2' => $loop->last])>
                 <p class="text-sm text-slate-500">{{ $rotulo }}</p>
-                <p class="mt-1 text-2xl font-semibold {{ $cor }}">{{ Dinheiro::formatar($valor) }}</p>
+                <p class="mt-1 text-lg font-semibold sm:text-2xl {{ $cor }}">{{ Dinheiro::formatar($valor) }}</p>
             </x-card>
         @endforeach
     </div>

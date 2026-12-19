@@ -21,19 +21,23 @@
                 <option value="{{ $tipo->value }}" @selected(($filtros['tipo'] ?? null) === $tipo->value)>{{ $tipo->rotulo() }}</option>
             @endforeach
         </x-select>
-        <x-select nome="categoria_id" aria-label="Categoria" class="bg-white">
-            <option value="">Todas as categorias</option>
-            @foreach ($categorias as $categoria)
-                <option value="{{ $categoria->id }}" @selected(($filtros['categoria_id'] ?? null) == $categoria->id)>{{ $categoria->nomeCompleto() }}</option>
-            @endforeach
-        </x-select>
         <x-select nome="conta_id" aria-label="Conta" class="bg-white">
             <option value="">Todas as contas</option>
             @foreach ($contas as $conta)
                 <option value="{{ $conta->id }}" @selected(($filtros['conta_id'] ?? null) == $conta->id)>{{ $conta->nome }}</option>
             @endforeach
         </x-select>
-        <x-button variante="secundario" :href="route('lancamentos.index')">Limpar</x-button>
+        <div class="col-span-2 lg:col-span-1">
+            <x-select nome="categoria_id" aria-label="Categoria" class="bg-white">
+                <option value="">Todas as categorias</option>
+                @foreach ($categorias as $categoria)
+                    <option value="{{ $categoria->id }}" @selected(($filtros['categoria_id'] ?? null) == $categoria->id)>{{ $categoria->nomeCompleto() }}</option>
+                @endforeach
+            </x-select>
+        </div>
+        @if ($outrosFiltros || ! $mes->isCurrentMonth())
+            <x-button variante="secundario" :href="route('lancamentos.index')" class="col-span-2 lg:col-span-1">Limpar filtros</x-button>
+        @endif
     </form>
 
     <x-tabela>
@@ -42,14 +46,14 @@
             <x-th>Descrição</x-th>
             <x-th class="hidden md:table-cell">Categoria</x-th>
             <x-th class="hidden md:table-cell">Conta</x-th>
-            <x-th class="text-right">Valor</x-th>
+            <x-th class="text-right max-md:px-2">Valor</x-th>
             <x-th class="w-px"><span class="sr-only">Ações</span></x-th>
         </x-slot>
 
         @forelse ($lancamentos as $lancamento)
             <tr class="hover:bg-slate-50">
                 <td class="hidden whitespace-nowrap px-4 py-3 text-gray-600 md:table-cell">{{ $lancamento->data->format('d/m/Y') }}</td>
-                <td class="w-full max-w-0 px-4 py-3 md:w-auto md:max-w-xs">
+                <td class="w-full max-w-0 py-2 pl-4 pr-2 md:w-auto md:max-w-xs md:px-4 md:py-3">
                     <div class="flex items-center gap-3">
                         <x-lancamento-icone :lancamento="$lancamento" />
                         <div class="min-w-0">
@@ -60,7 +64,7 @@
                                     <span class="sr-only">Tem comprovante</span>
                                 @endif
                             </p>
-                            <p class="truncate text-xs text-slate-500 md:hidden">{{ $lancamento->data->format('d/m/Y') }} · {{ $lancamento->conta->nome }}</p>
+                            <p class="truncate text-xs text-slate-500 md:hidden">{{ $lancamento->data->format('d/m') }} · {{ $lancamento->conta->nome }}</p>
                         </div>
                     </div>
                 </td>
@@ -71,17 +75,13 @@
                         <span class="block text-xs text-slate-400">{{ $lancamento->forma_pagamento->rotulo() }}</span>
                     @endif
                 </td>
-                <td class="px-4 py-3 text-right"><x-lancamento-valor :lancamento="$lancamento" /></td>
-                <td class="px-2 py-3">
-                    <div class="flex flex-col items-center md:flex-row">
-                        <x-botao-icone icone="pencil-square" titulo="Editar" :href="route('lancamentos.edit', $lancamento)" />
-                        <form method="POST" action="{{ route('lancamentos.duplicar', $lancamento) }}">
-                            @csrf
-                            <x-botao-icone icone="document-duplicate" titulo="Duplicar" />
-                        </form>
-                        <x-form-excluir :action="route('lancamentos.destroy', $lancamento)"
-                            :confirmacao="$lancamento->ehTransferencia() ? 'Excluir esta transferência nas duas contas?' : 'Excluir o lançamento “'.$lancamento->descricao.'”?'" />
-                    </div>
+                <td class="px-2 py-2 text-right md:px-4 md:py-3"><x-lancamento-valor :lancamento="$lancamento" /></td>
+                <td class="py-2 pr-1 md:px-2 md:py-3">
+                    <x-acoes :titulo="$lancamento->descricao" :acoes="[
+                        ['Editar', 'pencil-square', route('lancamentos.edit', $lancamento)],
+                        ['Duplicar', 'document-duplicate', route('lancamentos.duplicar', $lancamento), 'POST'],
+                        ['Excluir', 'trash', route('lancamentos.destroy', $lancamento), 'DELETE', $lancamento->ehTransferencia() ? 'Excluir esta transferência nas duas contas?' : 'Excluir o lançamento “'.$lancamento->descricao.'”?'],
+                    ]" />
                 </td>
             </tr>
         @empty

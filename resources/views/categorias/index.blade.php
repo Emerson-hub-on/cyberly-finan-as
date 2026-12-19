@@ -18,7 +18,7 @@
                     @forelse ($categorias as $principal)
                         @foreach ([$principal, ...$principal->subcategorias] as $categoria)
                             <tr class="hover:bg-slate-50">
-                                <td @class(['py-3 pr-4', 'pl-4' => ! $categoria->parent_id, 'pl-8 sm:pl-10' => $categoria->parent_id])>
+                                <td @class(['py-2 pr-4 md:py-3', 'pl-4' => ! $categoria->parent_id, 'pl-8 sm:pl-10' => $categoria->parent_id])>
                                     <div class="flex items-center gap-3">
                                         <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg {{ $categoria->classesCor() }}"><x-icone :nome="$categoria->icone" /></span>
                                         <div class="min-w-0">
@@ -27,14 +27,12 @@
                                     </div>
                                 </td>
                                 <td class="hidden px-4 py-3 text-right tabular-nums text-gray-600 sm:table-cell">{{ $categoria->lancamentos_count }}</td>
-                                <td class="px-2 py-3">
-                                    <div class="flex items-center justify-end">
-                                        @unless ($categoria->parent_id)
-                                            <x-botao-icone icone="plus" :titulo="'Nova subcategoria de '.$categoria->nome" :href="route('categorias.create', ['parent_id' => $categoria->id])" />
-                                        @endunless
-                                        <x-botao-icone icone="pencil-square" titulo="Editar" :href="route('categorias.edit', $categoria)" />
-                                        <x-form-excluir :action="route('categorias.destroy', $categoria)" :confirmacao="'Excluir a categoria “'.$categoria->nome.'”?'" />
-                                    </div>
+                                <td class="py-1 pr-1 md:px-2 md:py-3">
+                                    <x-acoes :titulo="$categoria->nome" :acoes="[
+                                        ...($categoria->parent_id ? [] : [['Nova subcategoria', 'plus', route('categorias.create', ['parent_id' => $categoria->id])]]),
+                                        ['Editar', 'pencil-square', route('categorias.edit', $categoria)],
+                                        ['Excluir', 'trash', route('categorias.destroy', $categoria), 'DELETE', 'Excluir a categoria “'.$categoria->nome.'”?'],
+                                    ]" />
                                 </td>
                             </tr>
                         @endforeach

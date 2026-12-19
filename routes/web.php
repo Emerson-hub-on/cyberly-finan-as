@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Admin\AcessoController;
 use App\Http\Controllers\CategoriaController;
+use App\Http\Controllers\ComparativoController;
 use App\Http\Controllers\ComprovanteController;
 use App\Http\Controllers\ContaController;
 use App\Http\Controllers\InicioController;
@@ -45,6 +46,8 @@ Route::middleware('auth')->group(function () {
     Route::get('/relatorios/{mes}/{formato}', [RelatorioController::class, 'exportar'])
         ->where(['mes' => '\d{4}-(0[1-9]|1[0-2])', 'formato' => 'pdf|excel'])
         ->name('relatorios.exportar');
+
+    Route::get('/comparativo', ComparativoController::class)->name('comparativo.show');
 
     Route::resource('comprovantes', ComprovanteController::class)->only(['show', 'destroy']);
 

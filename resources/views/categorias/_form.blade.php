@@ -78,7 +78,7 @@
             <x-input-error :messages="$errors->get('icone')" class="mt-1" />
         </fieldset>
 
-        <div class="flex justify-end gap-3 border-t border-slate-100 pt-5">
+        <div class="flex gap-3 border-t border-slate-100 pt-5 *:flex-1 sm:justify-end sm:*:flex-none">
             <x-button variante="secundario" :href="route('categorias.index')">Cancelar</x-button>
             <x-button>Salvar</x-button>
         </div>

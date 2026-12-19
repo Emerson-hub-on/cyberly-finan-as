@@ -33,11 +33,11 @@
                     @endif
                 </td>
                 <td @class(['px-4 py-3 text-right font-semibold whitespace-nowrap', 'text-red-600' => $conta->saldo_atual < 0])>{{ Dinheiro::formatar($conta->saldo_atual) }}</td>
-                <td class="px-2 py-3">
-                    <div class="flex items-center">
-                        <x-botao-icone icone="pencil-square" titulo="Editar" :href="route('contas.edit', $conta)" />
-                        <x-form-excluir :action="route('contas.destroy', $conta)" :confirmacao="'Excluir a conta “'.$conta->nome.'”?'" />
-                    </div>
+                <td class="py-1 pr-1 md:px-2 md:py-3">
+                    <x-acoes :titulo="$conta->nome" :acoes="[
+                        ['Editar', 'pencil-square', route('contas.edit', $conta)],
+                        ['Excluir', 'trash', route('contas.destroy', $conta), 'DELETE', 'Excluir a conta “'.$conta->nome.'”?'],
+                    ]" />
                 </td>
             </tr>
         @empty

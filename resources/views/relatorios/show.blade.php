@@ -26,6 +26,7 @@
                 <x-button variante="secundario" :href="route('relatorios.exportar', [$mes->format('Y-m'), 'pdf'])"><x-icone nome="arrow-down-tray" /> PDF</x-button>
                 <x-button variante="secundario" :href="route('relatorios.exportar', [$mes->format('Y-m'), 'excel'])"><x-icone nome="arrow-down-tray" /> Excel</x-button>
             @endunless
+            <x-button variante="secundario" :href="route('comparativo.show', ['mes' => $mes->format('Y-m')])"><x-icone nome="chart-bar" /> Comparar</x-button>
             <form method="GET" x-data x-on:change="$el.requestSubmit()" class="flex items-center gap-1">
                 <x-botao-icone icone="chevron-left" titulo="Mês anterior" :href="route('relatorios.show', ['mes' => $mes->copy()->subMonth()->format('Y-m')])" />
                 <x-text-input type="month" name="mes" :value="$mes->format('Y-m')" aria-label="Mês" class="bg-white" />

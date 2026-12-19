@@ -32,12 +32,12 @@
                 <td class="px-4 py-3">
                     <span @class(['rounded-full px-2.5 py-1 text-xs font-medium', 'bg-emerald-50 text-emerald-700' => $acesso->ativo, 'bg-slate-200 text-slate-600' => ! $acesso->ativo])>{{ $acesso->ativo ? 'Ativo' : 'Desativado' }}</span>
                 </td>
-                <td class="px-2 py-3">
+                <td class="py-1 pr-1 md:px-2 md:py-3">
                     @can('update', $acesso)
-                        <div class="flex items-center">
-                            <x-botao-icone icone="pencil-square" titulo="Editar" :href="route('admin.acessos.edit', $acesso)" />
-                            <x-form-excluir :action="route('admin.acessos.destroy', $acesso)" :confirmacao="'Excluir o acesso de '.$acesso->name.'? Os lançamentos serão mantidos.'" />
-                        </div>
+                        <x-acoes :titulo="$acesso->name" :acoes="[
+                            ['Editar', 'pencil-square', route('admin.acessos.edit', $acesso)],
+                            ['Excluir', 'trash', route('admin.acessos.destroy', $acesso), 'DELETE', 'Excluir o acesso de '.$acesso->name.'? Os lançamentos serão mantidos.'],
+                        ]" />
                     @endcan
                 </td>
             </tr>
