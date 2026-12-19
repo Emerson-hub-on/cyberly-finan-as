@@ -1,13 +1,15 @@
 @use('App\Enums\FormaPagamento')
 
 @php($lancamento ??= null)
+@php($nota ??= null)
+@php($dados = $lancamento ?? $modelo ?? null)
 
 <form method="POST" enctype="multipart/form-data" action="{{ $lancamento ? route('lancamentos.update', $lancamento) : route('lancamentos.store') }}"
     x-data="{
-        tipo: @js(old('tipo', $lancamento?->tipo->value ?? 'saida')),
-        contaId: @js((string) old('conta_id', $lancamento?->conta_id)),
-        categoriaId: @js((string) old('categoria_id', $lancamento?->categoria_id)),
-        forma: @js(old('forma_pagamento', $lancamento?->forma_pagamento?->value) ?? ''),
+        tipo: @js(old('tipo', $dados?->tipo->value ?? 'saida')),
+        contaId: @js((string) old('conta_id', $dados?->conta_id)),
+        categoriaId: @js((string) old('categoria_id', $dados?->categoria_id)),
+        forma: @js(old('forma_pagamento', $dados?->forma_pagamento?->value) ?? ''),
         tiposDeConta: @js($contas->mapWithKeys(fn ($conta) => [$conta->id => $conta->tipo->value])),
         categorias: @js($categorias->map(fn ($categoria) => ['id' => (string) $categoria->id, 'nome' => $categoria->nomeCompleto(), 'tipo' => $categoria->tipo->value])),
         arquivos: [],
@@ -35,7 +37,14 @@
         @method('PUT')
     @endif
 
+    @if ($nota)
+        <input type="hidden" name="nfce" value="{{ $nota['chave'] }}">
+        <input type="hidden" name="tipo" value="saida">
+        <x-input-error :messages="$errors->get('nfce')" class="mb-4" />
+    @endif
+
     <x-card class="space-y-5">
+        @unless ($nota)
         <fieldset class="grid grid-cols-2 gap-2 rounded-xl bg-slate-100 p-1">
             <legend class="sr-only">Tipo do lançamento</legend>
             @foreach ([['saida', 'Saída', 'peer-checked:bg-red-600'], ['entrada', 'Entrada', 'peer-checked:bg-emerald-600']] as [$valor, $rotulo, $cor])
@@ -45,14 +54,17 @@
                 </label>
             @endforeach
         </fieldset>
-        <x-input-error :messages="$errors->get('tipo')" />
+        @endunless
+        @error('tipo')
+            <x-input-error :messages="$errors->get('tipo')" />
+        @enderror
 
         <div class="grid gap-5 sm:grid-cols-2">
-            <x-input-valor nome="valor" rotulo="Valor" :valor="$lancamento?->valor" required :autofocus="! $lancamento" />
-            <x-input nome="data" rotulo="Data" type="date" :valor="($lancamento?->data ?? today())->format('Y-m-d')" required />
+            <x-input-valor nome="valor" rotulo="Valor" :valor="$dados?->valor" required :autofocus="! $dados" />
+            <x-input nome="data" rotulo="Data" type="date" :valor="($dados ? $dados->data : today())?->format('Y-m-d')" required />
         </div>
 
-        <x-input nome="descricao" rotulo="Descrição" :valor="$lancamento?->descricao" required maxlength="255" />
+        <x-input nome="descricao" rotulo="Descrição" :valor="$dados?->descricao" required maxlength="255" />
 
         <div class="grid gap-5 sm:grid-cols-2">
             <x-select nome="categoria_id" rotulo="Categoria" required x-on:change="categoriaId = $event.target.value">
@@ -96,7 +108,7 @@
             </div>
         </div>
 
-        <x-textarea nome="observacao" rotulo="Observação" :valor="$lancamento?->observacao" maxlength="2000" />
+        <x-textarea nome="observacao" rotulo="Observação" :valor="$dados?->observacao" maxlength="2000" />
 
         <div class="flex gap-3 border-t border-slate-100 pt-5 *:flex-1 sm:justify-end sm:*:flex-none">
             <x-button variante="secundario" :href="route('lancamentos.index')">Cancelar</x-button>

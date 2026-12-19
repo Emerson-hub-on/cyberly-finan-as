@@ -31,7 +31,8 @@ class LancamentoRequest extends FormRequest
         $contaAtualId = $this->route('lancamento')?->conta_id;
 
         return [
-            'tipo' => ['required', Rule::enum(TipoLancamento::class)],
+            'nfce' => ['nullable', 'string', Rule::in([$this->session()->get('nfce.chave', '')])],
+            'tipo' => ['required', Rule::enum(TipoLancamento::class), ...($this->filled('nfce') ? ['in:saida'] : [])],
             'valor' => ['required', 'decimal:0,2', 'gt:0', 'max:9999999999.99'],
             'data' => ['required', 'date_format:Y-m-d'],
             'descricao' => ['required', 'string', 'max:255'],
@@ -46,6 +47,11 @@ class LancamentoRequest extends FormRequest
             'comprovantes' => ['exclude_if:tipo,entrada', 'nullable', 'array', 'max:10'],
             'comprovantes.*' => ['exclude_if:tipo,entrada', 'file', 'mimes:jpg,jpeg,png,webp,pdf', 'max:5120'],
         ];
+    }
+
+    public function messages(): array
+    {
+        return ['nfce.in' => 'A leitura desta nota expirou. Leia o QR Code de novo.'];
     }
 
     /** Cartão de crédito e conta do tipo cartão sempre andam juntos. */
@@ -69,7 +75,13 @@ class LancamentoRequest extends FormRequest
 
     public function dados(): array
     {
-        return $this->safe()->except('comprovantes');
+        return $this->safe()->except(['comprovantes', 'nfce']);
+    }
+
+    /** A nota lida fica na sessão: os itens e a chave não vêm do formulário. */
+    public function nota(): ?array
+    {
+        return $this->filled('nfce') ? $this->session()->get('nfce') : null;
     }
 
     public function arquivos(): array

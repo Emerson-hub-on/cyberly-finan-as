@@ -1,4 +1,5 @@
 import Alpine from 'alpinejs';
+import leitorNota from './leitor-nota';
 
 window.Alpine = Alpine;
 
@@ -24,6 +25,8 @@ Alpine.data('grafico', (tipo, dados) => ({
         graficos[tipo](this.$refs.canvas, dados);
     },
 }));
+
+Alpine.data('leitorNota', leitorNota);
 
 // Android e computador avisam quando dá para instalar; o iPhone não avisa e só instala pelo menu Compartilhar.
 Alpine.store('instalar', {

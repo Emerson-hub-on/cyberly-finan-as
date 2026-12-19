@@ -7,6 +7,7 @@ use App\Http\Controllers\ComprovanteController;
 use App\Http\Controllers\ContaController;
 use App\Http\Controllers\InicioController;
 use App\Http\Controllers\LancamentoController;
+use App\Http\Controllers\NfceController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\PwaController;
 use App\Http\Controllers\RelatorioController;
@@ -30,6 +31,9 @@ Route::middleware('auth')->group(function () {
 
     Route::post('/lancamentos/{lancamento}/duplicar', [LancamentoController::class, 'duplicar'])->name('lancamentos.duplicar');
     Route::resource('lancamentos', LancamentoController::class)->except('show');
+
+    Route::get('/nota-fiscal', [NfceController::class, 'create'])->name('nfce.create');
+    Route::post('/nota-fiscal', [NfceController::class, 'store'])->middleware('throttle:20,1')->name('nfce.store');
 
     Route::resource('transferencias', TransferenciaController::class)
         ->only(['create', 'store', 'edit', 'update'])

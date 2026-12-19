@@ -78,6 +78,12 @@ class Lancamento extends Model
         return $this->belongsTo(Categoria::class);
     }
 
+    /** Produtos da nota fiscal, quando o lançamento veio de uma. */
+    public function itens(): HasMany
+    {
+        return $this->hasMany(LancamentoItem::class);
+    }
+
     public function comprovantes(): HasMany
     {
         return $this->hasMany(Comprovante::class);

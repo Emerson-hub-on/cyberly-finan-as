@@ -3,6 +3,8 @@
         <h1 class="text-2xl font-bold text-gray-800">Editar lançamento</h1>
         @include('lancamentos._form')
 
+        <x-itens-da-nota :itens="$lancamento->itens" :pago="$lancamento->valor" />
+
         @if ($lancamento->comprovantes->isNotEmpty())
             <x-card titulo="Comprovantes anexados">
                 <ul class="grid grid-cols-2 gap-4 sm:grid-cols-3">

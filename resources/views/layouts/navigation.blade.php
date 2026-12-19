@@ -9,6 +9,7 @@
     <nav class="flex flex-1 flex-col gap-1 px-3 py-4">
         <x-link-menu :href="route('dashboard')" icone="home" :ativo="request()->routeIs('dashboard')">Início</x-link-menu>
         <x-link-menu :href="route('lancamentos.index')" icone="list-bullet" :ativo="request()->routeIs('lancamentos.*')">Lançamentos</x-link-menu>
+        <x-link-menu :href="route('nfce.create')" icone="qr-code" :ativo="request()->routeIs('nfce.*')">Ler nota fiscal</x-link-menu>
         <x-link-menu :href="route('transferencias.create')" icone="arrows-right-left" :ativo="request()->routeIs('transferencias.*')">Transferência</x-link-menu>
         <x-link-menu :href="route('relatorios.show')" icone="chart-pie" :ativo="request()->routeIs('relatorios.*')">Relatório mensal</x-link-menu>
         <x-link-menu :href="route('comparativo.show')" icone="chart-bar" :ativo="request()->routeIs('comparativo.*')">Comparativo mensal</x-link-menu>

@@ -4,7 +4,10 @@
 <x-app-layout>
     <x-slot name="header">
         <h1 class="text-2xl font-bold text-gray-800">Lançamentos</h1>
-        <x-button :href="route('lancamentos.create')" class="hidden md:inline-flex"><x-icone nome="plus" /> Novo lançamento</x-button>
+        <div class="flex flex-wrap gap-2">
+            <x-button variante="secundario" :href="route('nfce.create')"><x-icone nome="qr-code" /> Ler nota</x-button>
+            <x-button :href="route('lancamentos.create')" class="hidden md:inline-flex"><x-icone nome="plus" /> Novo lançamento</x-button>
+        </div>
     </x-slot>
 
     @php($outrosFiltros = collect($filtros)->only(['tipo', 'categoria_id', 'conta_id'])->filter()->all())

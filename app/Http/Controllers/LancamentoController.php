@@ -8,6 +8,7 @@ use App\Models\Lancamento;
 use App\Models\User;
 use App\Services\CategoriaService;
 use App\Services\LancamentoService;
+use App\Services\NfceService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
@@ -18,7 +19,7 @@ use Illuminate\View\View;
 
 class LancamentoController extends Controller
 {
-    public function __construct(private LancamentoService $service, private CategoriaService $categorias) {}
+    public function __construct(private LancamentoService $service, private CategoriaService $categorias, private NfceService $nfce) {}
 
     public function index(Request $request): View
     {
@@ -46,18 +47,34 @@ class LancamentoController extends Controller
         ]);
     }
 
-    public function create(Request $request): View
+    public function create(Request $request): View|RedirectResponse
     {
-        return view('lancamentos.create', $this->opcoes($request->user()->donoDasFinancas()));
+        $titular = $request->user()->donoDasFinancas();
+        $nota = $request->boolean('nota') ? $request->session()->get('nfce') : null;
+
+        if ($request->boolean('nota') && ! $nota) {
+            return redirect()->route('nfce.create');
+        }
+
+        return view('lancamentos.create', [
+            'nota' => $nota,
+            'modelo' => $nota ? $this->nfce->sugerir($titular, $nota) : null,
+            ...$this->opcoes($titular),
+        ]);
     }
 
     public function store(LancamentoRequest $request): RedirectResponse
     {
-        $lancamento = $this->service->criar(
-            $request->user()->donoDasFinancas(),
-            $request->dados(),
-            $request->arquivos(),
-        );
+        $titular = $request->user()->donoDasFinancas();
+
+        if ($nota = $request->nota()) {
+            $lancamento = $this->nfce->importar($titular, $nota, $request->dados(), $request->arquivos());
+            $request->session()->forget('nfce');
+
+            return $this->voltarParaLista($lancamento, 'Compra importada da nota fiscal.');
+        }
+
+        $lancamento = $this->service->criar($titular, $request->dados(), $request->arquivos());
 
         return $this->voltarParaLista($lancamento, 'Lançamento salvo.');
     }
@@ -71,7 +88,7 @@ class LancamentoController extends Controller
         }
 
         return view('lancamentos.edit', [
-            'lancamento' => $lancamento->load('comprovantes'),
+            'lancamento' => $lancamento->load(['comprovantes', 'itens']),
             ...$this->opcoes($request->user()->donoDasFinancas(), $lancamento),
         ]);
     }
