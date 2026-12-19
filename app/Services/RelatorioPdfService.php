@@ -2,8 +2,6 @@
 
 namespace App\Services;
 
-use App\Support\FatiasDeGasto;
-use App\Support\GraficoSvg;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Support\Carbon;
 
@@ -12,15 +10,10 @@ class RelatorioPdfService
     /** Devolve o conteúdo binário do PDF. */
     public function gerar(array $resumo, string $situacao): string
     {
-        $fatias = FatiasDeGasto::calcular($resumo['categorias']);
-
         $pdf = Pdf::loadView('relatorios.pdf', [
             'resumo' => $resumo,
             'mes' => Carbon::createFromFormat('!Y-m', $resumo['mes']),
             'situacao' => $situacao,
-            'fatias' => $fatias,
-            'rosca' => $fatias->isEmpty() ? null : GraficoSvg::rosca($fatias),
-            'linha' => GraficoSvg::linha($resumo['evolucao']),
         ])->setPaper('a4');
 
         $pdf->render();

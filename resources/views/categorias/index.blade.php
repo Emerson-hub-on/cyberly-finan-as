@@ -23,9 +23,6 @@
                                         <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg {{ $categoria->classesCor() }}"><x-icone :nome="$categoria->icone" /></span>
                                         <div class="min-w-0">
                                             <p @class(['font-medium' => ! $categoria->parent_id])>{{ $categoria->nome }}</p>
-                                            @if ($categoria->regra)
-                                                <p class="text-xs text-slate-500">Nas sugestões: {{ mb_strtolower($categoria->regra->rotulo()) }}</p>
-                                            @endif
                                         </div>
                                     </div>
                                 </td>

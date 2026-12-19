@@ -102,7 +102,9 @@ class RelatorioMensalTest extends TestCase
 
         $this->actingAs($this->titular)->get('/relatorios?mes=2026-12')
             ->assertSeeInOrder(['Total de entradas', 'R$ 1.000,00', 'Total de saídas', 'R$ 25,50', 'Movimentações', 'Pagamento', 'Entrada', 'Padaria', 'Saída'])
-            ->assertDontSee('Transferido');
+            ->assertDontSee('Transferido')
+            ->assertDontSee('O que ajustar')
+            ->assertDontSee('Comparação por categoria');
     }
 
     public function test_media_divide_so_pelos_meses_com_uso(): void
@@ -210,6 +212,10 @@ class RelatorioMensalTest extends TestCase
 
         $this->post('/relatorios/2026-11/fechar')->assertRedirect('/relatorios?mes=2026-11');
         $this->get('/relatorios?mes=2026-11')->assertSee('Fechado em 19/12/2026')->assertViewHas('desatualizado', false)->assertDontSee('Fechar mês');
+
+        // Mudar outro mês mexe nas médias, mas não no que este relatório mostra.
+        $this->lancar('saida', '500.00', '2026-10-05', 'Mercado');
+        $this->get('/relatorios?mes=2026-11')->assertViewHas('desatualizado', false);
 
         $gasto->delete();
         $this->lancar('saida', '88.00', '2026-11-05', 'Mercado');

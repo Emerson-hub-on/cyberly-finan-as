@@ -54,36 +54,24 @@ class ExportacaoRelatorioTest extends TestCase
 
         $planilha = $this->planilha('2026-12');
 
-        $this->assertSame(['Movimentações', 'Resumo', 'O que ajustar', 'Categorias', 'Maiores gastos', 'Saldo diário'], $planilha->getSheetNames());
-        $resumo = $planilha->getSheetByName('Resumo');
-        $this->assertSame(['Dezembro de 2026', 'Mês em andamento'], [$resumo->getCell('B2')->getValue(), $resumo->getCell('B3')->getValue()]);
-        $this->assertSame(1234.56, $resumo->getCell('B5')->getValue());
-        $this->assertSame('-R$ 234.56', $resumo->getCell('B6')->getFormattedValue());
-        $this->assertSame('-23.5%', $resumo->getCell('B7')->getFormattedValue());
+        $this->assertSame(['Movimentações'], $planilha->getSheetNames());
 
-        // Totais no topo, uma linha em branco, o cabeçalho e só as movimentações do mês.
-        $movimentacoes = $planilha->getSheetByName('Movimentações')->rangeToArray('A1:E7', null, true, false);
+        // Título e totais no topo, uma linha em branco, o cabeçalho e só as movimentações do mês.
+        $aba = $planilha->getActiveSheet();
+        $linhas = $aba->rangeToArray('A1:E9', null, true, false);
         $this->assertSame([
+            ['Relatório de dezembro de 2026 (Mês em andamento)', null, null, null, null],
             ['Total de entradas', null, null, 1000.0, null],
             ['Total de saídas', null, null, 1234.56, null],
+            ['Saldo', null, null, -234.56, null],
             [null, null, null, null, null],
             ['Data', 'Tipo', 'Descrição', 'Valor', 'Status'],
-        ], array_slice($movimentacoes, 0, 4));
-        $this->assertSame(['Salário', 'Teste', 1000.0, 'Entrada'], array_slice($movimentacoes[4], 1));
-        $this->assertSame(['Mercado', '=1+1', 1234.56, 'Saída'], array_slice($movimentacoes[5], 1));
-        $this->assertSame('05/12/2026', $planilha->getSheetByName('Movimentações')->getCell('A6')->getFormattedValue());
-        $this->assertNull($movimentacoes[6][1]);
-
-        $gastos = $planilha->getSheetByName('Maiores gastos');
-        $this->assertSame('05/12/2026', $gastos->getCell('A2')->getFormattedValue());
-        $this->assertSame(['=1+1', 's'], [$gastos->getCell('B2')->getValue(), $gastos->getCell('B2')->getDataType()]);
-
-        $categorias = $planilha->getSheetByName('Categorias');
-        $this->assertSame(['Mercado', 1234.56, '100.0%', 100.0, '1134.6%'], [
-            $categorias->getCell('A2')->getValue(), $categorias->getCell('B2')->getValue(), $categorias->getCell('C2')->getFormattedValue(),
-            $categorias->getCell('D2')->getValue(), $categorias->getCell('E2')->getFormattedValue(),
-        ]);
-        $this->assertSame(20, $planilha->getSheetByName('Saldo diário')->getHighestDataRow());
+        ], array_slice($linhas, 0, 6));
+        $this->assertSame(['Salário', 'Teste', 1000.0, 'Entrada'], array_slice($linhas[6], 1));
+        $this->assertSame(['Mercado', '=1+1', 1234.56, 'Saída'], array_slice($linhas[7], 1));
+        $this->assertNull($linhas[8][1]);
+        $this->assertSame(['05/12/2026', 's'], [$aba->getCell('A8')->getFormattedValue(), $aba->getCell('C8')->getDataType()]);
+        $this->assertSame('-R$ 234.56', $aba->getCell('D4')->getFormattedValue());
     }
 
     public function test_pdf_e_gerado_em_todas_as_situacoes(): void
@@ -111,9 +99,9 @@ class ExportacaoRelatorioTest extends TestCase
         $this->post('/relatorios/2026-11/fechar');
         $gasto->update(['valor' => '88.00']);
 
-        $resumo = $this->planilha('2026-11')->getSheetByName('Resumo');
-        $this->assertSame('Fechado em 19/12/2026 às 10:00', $resumo->getCell('B3')->getValue());
-        $this->assertSame(77.0, $resumo->getCell('B5')->getValue());
+        $aba = $this->planilha('2026-11')->getActiveSheet();
+        $this->assertSame('Relatório de novembro de 2026 (Fechado em 19/12/2026 às 10:00)', $aba->getCell('A1')->getValue());
+        $this->assertSame(77.0, $aba->getCell('D3')->getValue());
     }
 
     public function test_mes_vazio_invalido_ou_de_outras_financas_nao_exporta(): void

@@ -31,7 +31,8 @@ class RelatorioController extends Controller
             'resumo' => $fechado?->resumo_json ?? $atual,
             'fechado' => $fechado,
             'situacao' => $this->situacao($mes, $fechado),
-            'desatualizado' => $fechado !== null && $fechado->resumo_json != $atual,
+            // Os totais saem das movimentações: comparar o que a tela mostra já basta.
+            'desatualizado' => $fechado !== null && $fechado->resumo_json['movimentacoes'] != $atual['movimentacoes'],
             'podeFechar' => $mes < now()->format('Y-m'),
         ]);
     }
@@ -51,7 +52,7 @@ class RelatorioController extends Controller
         $fechado = $this->fechado($request, $mes);
         $resumo = $fechado?->resumo_json ?? $this->service->gerar($request->user()->donoDasFinancas(), $mes);
 
-        if ($resumo['evolucao'] === []) {
+        if ($resumo['movimentacoes'] === []) {
             return redirect()->route('relatorios.show', ['mes' => $mes])->with('erro', 'Não há o que exportar neste mês.');
         }
 

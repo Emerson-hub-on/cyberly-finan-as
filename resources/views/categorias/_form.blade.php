@@ -1,4 +1,3 @@
-@use('App\Enums\RegraSugestao')
 @use('App\Enums\TipoLancamento')
 @use('App\Models\Categoria')
 
@@ -9,7 +8,6 @@
     $tipoTravado = $categoria?->tipoTravado() ?? false;
     $corAtual = old('cor', $categoria?->cor ?? $pai?->cor ?? 'blue');
     $iconeAtual = old('icone', $categoria?->icone ?? $pai?->icone ?? 'tag');
-    $regraAtual = old('regra', $categoria?->regra?->value);
 @endphp
 
 <form method="POST" action="{{ $categoria ? route('categorias.update', $categoria) : route('categorias.store') }}"
@@ -79,16 +77,6 @@
             </div>
             <x-input-error :messages="$errors->get('icone')" class="mt-1" />
         </fieldset>
-
-        <div x-show="tipo === 'saida' && ! paiId">
-            <x-select nome="regra" rotulo="Nas sugestões do relatório, conta como">
-                <option value="">Nenhum destes</option>
-                @foreach (RegraSugestao::cases() as $regra)
-                    <option value="{{ $regra->value }}" @selected($regraAtual === $regra->value)>{{ $regra->rotulo() }}</option>
-                @endforeach
-            </x-select>
-            <p class="mt-1 text-xs text-slate-500">Define quais gastos entram nos avisos de lazer, assinaturas e dívidas, mesmo que você mude o nome.</p>
-        </div>
 
         <div class="flex justify-end gap-3 border-t border-slate-100 pt-5">
             <x-button variante="secundario" :href="route('categorias.index')">Cancelar</x-button>

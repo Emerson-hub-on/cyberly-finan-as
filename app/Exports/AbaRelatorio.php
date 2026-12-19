@@ -15,19 +15,17 @@ use PhpOffice\PhpSpreadsheet\Style\Alignment;
 use PhpOffice\PhpSpreadsheet\Style\Fill;
 use PhpOffice\PhpSpreadsheet\Worksheet\Worksheet;
 
-/** Uma aba da planilha: cabeçalho azul-marinho seguido dos dados. Se houver totais, eles vêm antes, no topo. */
+/** Uma aba da planilha: cabeçalho azul-marinho seguido dos dados. Se houver topo (título e totais), ele vem antes. */
 class AbaRelatorio implements FromArray, WithColumnWidths, WithCustomValueBinder, WithHeadings, WithStrictNullComparison, WithStyles, WithTitle
 {
     public const REAIS = '"R$" #,##0.00;[Red]-"R$" #,##0.00';
-
-    public const PERCENTUAL = '0.0%';
 
     public const DATA = 'dd/mm/yyyy';
 
     /**
      * @param  array<string, int>  $larguras  por coluna
      * @param  array<string, string>  $formatos  por coluna ("B") ou intervalo ("B4:B6")
-     * @param  array<int, array>  $totais  linhas acima do cabeçalho, com o rótulo na coluna A e o valor na D
+     * @param  array<int, array>  $topo  linhas acima do cabeçalho, com o rótulo na coluna A e o valor na D
      */
     public function __construct(
         private string $titulo,
@@ -35,7 +33,7 @@ class AbaRelatorio implements FromArray, WithColumnWidths, WithCustomValueBinder
         private array $linhas,
         private array $larguras,
         private array $formatos = [],
-        private array $totais = [],
+        private array $topo = [],
     ) {}
 
     public function title(): string
@@ -45,7 +43,7 @@ class AbaRelatorio implements FromArray, WithColumnWidths, WithCustomValueBinder
 
     public function headings(): array
     {
-        return $this->totais ? [...$this->totais, [null], $this->cabecalho] : $this->cabecalho;
+        return $this->topo ? [...$this->topo, [null], $this->cabecalho] : $this->cabecalho;
     }
 
     public function array(): array
@@ -73,7 +71,7 @@ class AbaRelatorio implements FromArray, WithColumnWidths, WithCustomValueBinder
     public function styles(Worksheet $sheet): ?array
     {
         $ultimaColuna = array_key_last($this->larguras);
-        $linhaCabecalho = $this->totais ? count($this->totais) + 2 : 1;
+        $linhaCabecalho = $this->topo ? count($this->topo) + 2 : 1;
         $sheet->freezePane('A'.($linhaCabecalho + 1));
 
         $sheet->getStyle('A1:'.$ultimaColuna.(count($this->linhas) + $linhaCabecalho))->getAlignment()
@@ -84,7 +82,7 @@ class AbaRelatorio implements FromArray, WithColumnWidths, WithCustomValueBinder
             $sheet->getStyle($onde)->getNumberFormat()->setFormatCode($formato);
         }
 
-        foreach (array_keys($this->totais) as $i) {
+        foreach (array_keys($this->topo) as $i) {
             $linha = $i + 1;
             $sheet->mergeCells("A{$linha}:C{$linha}");
             $sheet->getStyle("A{$linha}:D{$linha}")->getFont()->setBold(true);
